@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Interkos — Rrotullo &amp; Fito</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #f3ebe1;
+      --wood: #c4a484;
+      --ink: #1a1612;
+      --gold: #d4a84b;
+      --soft: #8b7355;
+      --safe: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+
+    body {
+      min-height: 100dvh;
+      font-family: "Montserrat", system-ui, sans-serif;
+      color: #fff;
+      background: #1a1612;
+    }
+
+    .bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(180deg, rgba(20, 16, 12, 0.72) 0%, rgba(20, 16, 12, 0.55) 40%, rgba(20, 16, 12, 0.82) 100%),
+        url("https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1600&q=80") center / cover no-repeat;
+    }
+
+    .page {
+      width: min(980px, 100%);
+      margin: 0 auto;
+      padding: max(14px, env(safe-area-inset-top)) 16px calc(32px + var(--safe));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .logo-wrap {
+      margin-top: 6px;
+      background: #f7f3ec;
+      border-radius: 16px;
+      padding: 18px 28px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo {
+      width: min(280px, 78vw);
+      height: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    .kicker {
+      margin-top: 14px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    h1 {
+      margin-top: 6px;
+      font-size: clamp(30px, 8.5vw, 46px);
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 span { color: var(--gold); }
+
+    .sub {
+      margin-top: 10px;
+      max-width: 420px;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 14px;
+      line-height: 1.55;
+      font-weight: 600;
+    }
+
+    .stage {
+      position: relative;
+      margin-top: 28px;
+      width: min(400px, 88vw);
+      aspect-ratio: 1;
+    }
+
+    .lights {
+      position: absolute;
+      inset: -8px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .light {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      margin: -5px;
+      border-radius: 50%;
+      background: #f5e6c8;
+      box-shadow: 0 0 10px var(--gold);
+      animation: blink 1.15s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .pointer {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      z-index: 6;
+      width: 0;
+      height: 0;
+      transform: translateX(-50%);
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-top: 32px solid var(--gold);
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+    }
+
+    .pointer::after {
+      content: "";
+      position: absolute;
+      top: -38px;
+      left: -7px;
+      width: 14px;
+      height: 14px;
+      background: #fff8e8;
+      border: 3px solid #1a1612;
+      border-radius: 50%;
+    }
+
+    canvas#wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #1a1612;
+      box-shadow:
+        0 0 0 8px #1a1612,
+        0 0 0 13px var(--gold),
+        0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .hub {
+      position: absolute;
+      inset: 34%;
+      z-index: 4;
+      border-radius: 50%;
+      background: #f7f3ec;
+      border: 4px solid var(--gold);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      pointer-events: none;
+      box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.12), 0 0 18px rgba(212, 168, 75, 0.25);
+      padding: 14%;
+    }
+
+    .hub img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+    }
+
+    .spin-btn {
+      margin-top: 28px;
+      width: min(320px, 100%);
+      border: 0;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 17px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #1a1612;
+      background: linear-gradient(180deg, #f0d78a, var(--gold) 50%, #b8892e);
+      padding: 16px 24px;
+      border-radius: 999px;
+      box-shadow: 0 10px 26px rgba(212, 168, 75, 0.35);
+    }
+
+    .spin-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .spin-btn:active:not(:disabled) { transform: scale(0.98); }
+
+    .grid {
+      width: 100%;
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(243, 235, 225, 0.22);
+      backdrop-filter: blur(8px);
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .card b {
+      display: block;
+      color: var(--gold);
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .card span {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.72);
+      font-weight: 600;
+    }
+
+    .fine {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.45);
+      line-height: 1.5;
+      max-width: 460px;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 16, 12, 0.78);
+      display: none;
+      place-items: center;
+      z-index: 20;
+      padding: 16px;
+    }
+
+    .overlay.show { display: grid; }
+
+    .modal {
+      width: min(420px, 100%);
+      background: linear-gradient(180deg, #2a241c, #1a1612);
+      border: 1px solid rgba(212, 168, 75, 0.4);
+      border-radius: 20px;
+      padding: 28px 20px 20px;
+      text-align: center;
+    }
+
+    .modal h2 { font-size: 24px; font-weight: 900; }
+    .prize-name {
+      margin: 12px 0 8px;
+      color: var(--gold);
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .modal p { color: rgba(255, 255, 255, 0.72); font-size: 14px; line-height: 1.5; }
+    .modal button {
+      margin-top: 18px;
+      width: 100%;
+      border: 0;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 800;
+      padding: 14px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #1a1612;
+      font-size: 16px;
+    }
+
+    canvas#confetti {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    @media (min-width: 720px) {
+      .grid { grid-template-columns: repeat(3, 1fr); }
+      .stage { width: min(440px, 90vw); }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+  <canvas id="confetti"></canvas>
+
+  <div class="page">
+    <div class="logo-wrap">
+      <img class="logo" src="logo-interkos-black.png" alt="Interkos — Fabrikë e Mobiljeve" />
+    </div>
+    <p class="kicker">Ferizaj · Mobilje për shtëpi</p>
+    <h1>RROTULLO &amp; <span>FITO</span></h1>
+    <p class="sub">Rrotullo rrotën e fatit dhe fito kupona euro ose zbritje në shumën totale.</p>
+
+    <div class="stage">
+      <div class="lights" id="lights"></div>
+      <div class="pointer" aria-hidden="true"></div>
+      <canvas id="wheel" width="840" height="840"></canvas>
+      <div class="hub"><img src="logo-interkos-black.png" alt="" /></div>
+    </div>
+
+    <button class="spin-btn" id="spinBtn" type="button">Rrotullo</button>
+
+    <div class="grid">
+      <div class="card"><b>200 €</b><span>Kupon</span></div>
+      <div class="card"><b>100 €</b><span>Kupon</span></div>
+      <div class="card"><b>50 €</b><span>Kupon</span></div>
+      <div class="card"><b>15%</b><span>Në shumën totale</span></div>
+      <div class="card"><b>10%</b><span>Në shumën totale</span></div>
+      <div class="card"><b>Më vonë</b><span>Provo përsëri</span></div>
+    </div>
+    <p class="fine">Kampanjë demo. Trego këtë ekran te Interkos Ferizaj për të tërhequr çmimin.</p>
+  </div>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h2 id="modalTitle">Rezultati</h2>
+      <p class="prize-name" id="modalPrize"></p>
+      <p id="modalText"></p>
+      <button type="button" id="closeModal">Në rregull</button>
+    </div>
+  </div>
+
+  <script>
+    const prizes = [
+      { label: "200 €\nkupon", short: "Kupon 200 €", type: "win", color: "#d4a84b", text: "#1a1612", weight: 6 },
+      { label: "Provo\nmë vonë", short: "Provo përsëri më vonë", type: "lose", color: "#3a3228", text: "#fff", weight: 22 },
+      { label: "100 €\nkupon", short: "Kupon 100 €", type: "win", color: "#f3ebe1", text: "#1a1612", weight: 12 },
+      { label: "15%\nnë total", short: "15% zbritje në shumën totale", type: "win", color: "#8b7355", text: "#fff", weight: 14 },
+      { label: "50 €\nkupon", short: "Kupon 50 €", type: "win", color: "#d4a84b", text: "#1a1612", weight: 16 },
+      { label: "10%\nnë total", short: "10% zbritje në shumën totale", type: "win", color: "#f3ebe1", text: "#1a1612", weight: 16 },
+      { label: "Provo\nmë vonë", short: "Provo përsëri më vonë", type: "lose", color: "#3a3228", text: "#fff", weight: 14 }
+    ];
+
+    const canvas = document.getElementById("wheel");
+    const ctx = canvas.getContext("2d");
+    const spinBtn = document.getElementById("spinBtn");
+    const overlay = document.getElementById("overlay");
+    const lights = document.getElementById("lights");
+    const TAU = Math.PI * 2;
+    const slice = TAU / prizes.length;
+    let rotation = -Math.PI / 2;
+    let spinning = false;
+    let usedSpin = false;
+
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * TAU - Math.PI / 2;
+      const el = document.createElement("span");
+      el.className = "light";
+      el.style.left = 50 + 50 * Math.cos(a) + "%";
+      el.style.top = 50 + 50 * Math.sin(a) + "%";
+      el.style.animationDelay = (i * 0.07) + "s";
+      lights.appendChild(el);
+    }
+
+    function drawWheel() {
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const r = cx - 8;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      prizes.forEach((p, i) => {
+        const start = rotation + i * slice;
+        const end = start + slice;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.22)";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + slice / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = p.text;
+        ctx.font = "700 22px Montserrat, sans-serif";
+        p.label.split("\n").forEach((line, n, arr) => {
+          ctx.fillText(line, r - 38, (n - (arr.length - 1) / 2) * 28);
+        });
+        ctx.restore();
+      });
+    }
+
+    function pickWeightedIndex() {
+      const total = prizes.reduce((s, p) => s + p.weight, 0);
+      let n = Math.random() * total;
+      for (let i = 0; i < prizes.length; i++) {
+        n -= prizes[i].weight;
+        if (n <= 0) return i;
+      }
+      return prizes.length - 1;
+    }
+
+    function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+
+    function spin() {
+      if (spinning || usedSpin) return;
+      spinning = true;
+      spinBtn.disabled = true;
+
+      const index = pickWeightedIndex();
+      const extraTurns = 5 + Math.floor(Math.random() * 3);
+      const pointerAngle = -Math.PI / 2;
+      const current = ((rotation % TAU) + TAU) % TAU;
+      const targetMid = pointerAngle - (index + 0.5) * slice;
+      let delta = ((targetMid - current) % TAU + TAU) % TAU;
+      delta += extraTurns * TAU;
+
+      const start = rotation;
+      const duration = 4200;
+      const t0 = performance.now();
+
+      function frame(now) {
+        const t = Math.min(1, (now - t0) / duration);
+        rotation = start + delta * easeOut(t);
+        drawWheel();
+        if (t < 1) requestAnimationFrame(frame);
+        else {
+          spinning = false;
+          showResult(prizes[index]);
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function showResult(prize) {
+      const title = document.getElementById("modalTitle");
+      const name = document.getElementById("modalPrize");
+      const text = document.getElementById("modalText");
+      if (prize.type === "lose") {
+        title.textContent = "Provo përsëri më vonë";
+        name.textContent = prize.short;
+        text.textContent = "Këtë herë nuk ka çmim. Faleminderit që luajte — provo në kampanjën e radhës.";
+        usedSpin = true;
+        spinBtn.textContent = "Tashmë rrotullove";
+      } else {
+        title.textContent = "Urime, fitove!";
+        name.textContent = prize.short;
+        text.textContent = "Trego këtë ekran te Interkos Ferizaj për të tërhequr çmimin.";
+        usedSpin = true;
+        spinBtn.textContent = "Tashmë rrotullove";
+        burstConfetti();
+      }
+      overlay.classList.add("show");
+    }
+
+    document.getElementById("closeModal").addEventListener("click", () => overlay.classList.remove("show"));
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) overlay.classList.remove("show"); });
+    spinBtn.addEventListener("click", spin);
+    drawWheel();
+
+    const cnv = document.getElementById("confetti");
+    const cctx = cnv.getContext("2d");
+    let bits = [];
+    function sizeConfetti() { cnv.width = innerWidth; cnv.height = innerHeight; }
+    sizeConfetti();
+    addEventListener("resize", sizeConfetti);
+
+    function burstConfetti() {
+      const colors = ["#d4a84b", "#f3ebe1", "#8b7355", "#ffffff"];
+      for (let i = 0; i < 100; i++) {
+        bits.push({
+          x: innerWidth / 2, y: innerHeight * 0.3,
+          vx: (Math.random() - 0.5) * 14, vy: Math.random() * -12 - 3,
+          g: 0.26, s: 5 + Math.random() * 7, c: colors[i % 4], a: Math.random() * TAU
+        });
+      }
+    }
+
+    (function tick() {
+      cctx.clearRect(0, 0, cnv.width, cnv.height);
+      bits = bits.filter((b) => b.y < innerHeight + 20);
+      bits.forEach((b) => {
+        b.vy += b.g; b.x += b.vx; b.y += b.vy; b.a += 0.12;
+        cctx.save();
+        cctx.translate(b.x, b.y);
+        cctx.rotate(b.a);
+        cctx.fillStyle = b.c;
+        cctx.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2);
+        cctx.restore();
+      });
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
